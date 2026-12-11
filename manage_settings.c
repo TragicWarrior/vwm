@@ -2046,17 +2046,12 @@ do_save(void)
     /*
         Persist the new desktop count now, but defer the actual surface
         add/remove until the tool closes (applying it here would tear down
-        the surface this dialog lives on).  vwm_settings_save_general()
-        writes vwm->surface_count, so set it across the save then restore
-        it; vwm_apply_surface_count() in close uses it as the old count.
+        the surface this dialog lives on).  The count is an argument
+        because surface_count is still the number of decks that exist.
+        vwm_apply_surface_count() in close uses that field as the old
+        count.
     */
-    {
-        int real_count = vwm->surface_count;
-
-        vwm->surface_count = new_count;
-        vwm_settings_save_general(vwm);
-        vwm->surface_count = real_count;
-    }
+    vwm_settings_save_general(vwm, new_count);
 
     pending_desktops = new_count;
     model->dirty = false;

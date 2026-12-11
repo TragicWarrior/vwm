@@ -43,6 +43,9 @@ struct _vwm_s
     vk_screen_t             *screen;
     vk_deck_t               **decks;
     vk_deck_t               *deck;
+    /* number of decks that exist.  vwm_init sets it, and only
+       vwm_apply_surface_count changes it after that.  a saved
+       num_desktops is not stored here until those decks exist. */
     int                     surface_count;
 
     /* coalesced-refresh flag.  vterm drains, the clock tick and mouse
