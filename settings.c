@@ -134,20 +134,27 @@ vwm_settings_save(vwm_t *vwm)
     caller frees `root`.  A missing object leaves every value as it
     is: the json helpers then return defaults that fail the range
     checks below.
+
+    The saved desktop count is returned, not written into
+    surface_count.  That field is how many decks exist, and writing
+    the saved count there makes vwm_apply_surface_count think the
+    decks were already created.  0 means the file named no usable
+    count and the caller should leave the live decks alone.
 */
-void
+int
 vwm_settings_load_general_from_json(vwm_t *vwm, const cJSON *root)
 {
     cJSON       *settings;
     const char  *str;
     int         val;
+    int         desktops = 0;
 
-    if(vwm == NULL) return;
-    if(vwm->profile == NULL) return;
-    if(vwm->profile->rc_file == NULL) return;
+    if(vwm == NULL) return 0;
+    if(vwm->profile == NULL) return 0;
+    if(vwm->profile->rc_file == NULL) return 0;
 
     /* no file: keep the values currently in effect */
-    if(root == NULL) return;
+    if(root == NULL) return 0;
 
     settings = cJSON_GetObjectItemCaseSensitive(root, "settings");
 
@@ -167,7 +174,7 @@ vwm_settings_load_general_from_json(vwm_t *vwm, const cJSON *root)
 
     val = vwm_json_int(settings, "num_desktops", 0);
     if(val >= 2 && val <= 6)
-        vwm->surface_count = val;
+        desktops = val;
 
     str = vwm_json_str(settings, "screensaver_command", NULL);
     if(str != NULL)
@@ -292,10 +299,12 @@ vwm_settings_load_general_from_json(vwm_t *vwm, const cJSON *root)
             }
         }
     }
+
+    return desktops;
 }
 
 void
-vwm_settings_save_general(vwm_t *vwm)
+vwm_settings_save_general(vwm_t *vwm, int num_desktops)
 {
     cJSON   *root;
     cJSON   *settings;
@@ -314,7 +323,11 @@ vwm_settings_save_general(vwm_t *vwm)
         vwm->task_indicator_action);
     cJSON_AddStringToObject(settings, "date_click_action",
         vwm->date_click_action);
-    cJSON_AddNumberToObject(settings, "num_desktops", vwm->surface_count);
+    /* the dialog saves a count it has not applied yet, so this is the
+       caller's number.  an unusable count keeps the live deck count. */
+    if(num_desktops < 2 || num_desktops > 6)
+        num_desktops = vwm->surface_count;
+    cJSON_AddNumberToObject(settings, "num_desktops", num_desktops);
     cJSON_AddStringToObject(settings, "screensaver_command",
         vwm->screensaver_cmd);
     cJSON_AddNumberToObject(settings, "screensaver_timeout",

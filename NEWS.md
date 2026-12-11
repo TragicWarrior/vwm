@@ -1,3 +1,10 @@
+2026-12-11
+
+vwm 10.0.7.  A saved desktop count other than the built-in three is
+created at startup.  Four desktops used to be stored as the live count
+before the fourth deck existed, and the first resize ended the session.
+
+
 2026-11-19
 
 vwm 10.0.6.  The task count on the panel ("T3") is black on magenta

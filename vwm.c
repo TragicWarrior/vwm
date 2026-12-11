@@ -311,9 +311,18 @@ int main(int argc,char **argv)
             root = NULL;
 
         vwm_settings_load_hotkeys_from_json(vwm, root);
-        vwm_settings_load_general_from_json(vwm, root);
 
-        vwm_apply_surface_count(vwm->surface_count);
+        /* the loader leaves surface_count as the decks that exist and
+           returns the saved count.  apply uses the field as the live
+           count, so a saved 4th desktop is created before the screen
+           is shown.  0 means the file named no usable count. */
+        {
+            int saved;
+
+            saved = vwm_settings_load_general_from_json(vwm, root);
+            if(saved >= 2)
+                vwm_apply_surface_count(saved);
+        }
         /* settings + surfaces are now both live; seed each desktop's bkgd */
         vwm_apply_desktop_bkgd_all();
         /* the first vk_screen_refresh above cached the active desktop's
